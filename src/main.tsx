@@ -14,11 +14,11 @@ if (typeof window !== 'undefined') {
   }
   const ogImageMeta = document.querySelector('meta[property="og:image"]');
   if (ogImageMeta && ogImageMeta.getAttribute('content')?.startsWith('/')) {
-    ogImageMeta.setAttribute('content', `${window.location.origin}/assets/aistudio/soomdol_image_1_6a6020f6.png`);
+    ogImageMeta.setAttribute('content', `${window.location.origin}/assets/aistudio/soomdol_image_2_503437ac.png`);
   }
   const twitterImageMeta = document.querySelector('meta[name="twitter:image"]');
   if (twitterImageMeta && twitterImageMeta.getAttribute('content')?.startsWith('/')) {
-    twitterImageMeta.setAttribute('content', `${window.location.origin}/assets/aistudio/soomdol_image_1_6a6020f6.png`);
+    twitterImageMeta.setAttribute('content', `${window.location.origin}/assets/aistudio/soomdol_image_2_503437ac.png`);
   }
 }
 
