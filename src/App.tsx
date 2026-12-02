@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Check, Clock, ExternalLink, Minus, Plus, Sparkles, X } from 'lucide-react';
+import { Check, Clock, ExternalLink, Home, Minus, Plus, Sparkles, X } from 'lucide-react';
 import { ImageGallery, type GalleryItem } from './components/ImageGallery';
 
 // ============================================================================
@@ -17,7 +17,7 @@ import { ImageGallery, type GalleryItem } from './components/ImageGallery';
  * 실제 구글 폼, 네이버 예약, 카카오톡 채널 등의 'https://...' 주소를 입력하면
  * 하단 버튼 클릭 시 해당 예약 페이지가 새 탭으로 바로 열립니다.
  */
-const BOOKING_LINK_URL = '[입력 필요: 예약·상담 링크 URL]';
+const BOOKING_LINK_URL = 'https://soomdol-art.linkstory.co.kr/';
 
 const STUDIO_INFO = {
   name: '숨돌아트',
@@ -152,9 +152,22 @@ export default function App() {
           <span className="text-[17px] font-bold tracking-tight text-[#1E463A] whitespace-nowrap shrink-0">
             {STUDIO_INFO.name}
           </span>
-          <span className="rounded-md border border-[#1E463A]/15 bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#1E463A] whitespace-nowrap shrink-0">
-            {STUDIO_INFO.category}
-          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={BOOKING_LINK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="숨돌아트 홈페이지 열기"
+              title="숨돌아트 홈페이지"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[#1E463A]/15 bg-[#F8FAFC] px-2.5 text-xs font-semibold text-[#ff0000] transition-colors hover:border-[#1E463A]/40 hover:bg-[#1E463A]/5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E463A]"
+            >
+              <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>홈페이지</span>
+            </a>
+            <span className="rounded-md border border-[#1E463A]/15 bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#1E463A] whitespace-nowrap shrink-0">
+              {STUDIO_INFO.category}
+            </span>
+          </div>
         </header>
 
         <main className="flex-1">
@@ -312,7 +325,7 @@ export default function App() {
             {/* 총 예상 체험비 */}
             <div className="flex items-end justify-between gap-3">
               <div>
-                <div className="text-sm font-semibold text-slate-700">총 예상 체험비 (예시)</div>
+                <div className="text-sm font-semibold text-slate-700">체험 비용</div>
                 <div className="mt-0.5 text-xs text-slate-500 tabular-nums">
                   {formatWon(selectedProgram.price)} × {guestCount}명
                 </div>
@@ -353,9 +366,20 @@ export default function App() {
 
         {/* 푸터 */}
         <footer className="mt-10 border-t border-slate-200 pt-6 pb-10 text-xs leading-relaxed text-slate-500">
-          <p className="font-semibold text-slate-700">
-            {STUDIO_INFO.name} | {STUDIO_INFO.category}
-          </p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-semibold text-slate-700">
+              {STUDIO_INFO.name} | {STUDIO_INFO.category}
+            </p>
+            <a
+              href={BOOKING_LINK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#1E463A]/20 bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#ff0000] transition-colors hover:border-[#1E463A]/40 hover:bg-[#1E463A]/5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E463A]"
+            >
+              <Home className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>홈페이지 바로가기</span>
+            </a>
+          </div>
           <p className="mt-1.5">연락처: {STUDIO_INFO.contact}</p>
           <p className="mt-1">운영시간 및 위치: {STUDIO_INFO.hoursAndLocation}</p>
           <p className="mt-3 font-medium text-slate-400">연습용 예시 페이지</p>

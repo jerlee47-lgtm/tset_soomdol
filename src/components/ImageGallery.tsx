@@ -37,7 +37,7 @@ export function ImageGallery({ items }: ImageGalleryProps) {
         <h2 id="gallery-heading" className="text-sm font-semibold text-slate-800">
           숨돌 공예 작품 갤러리
         </h2>
-        <span className="text-xs text-slate-500">이미지를 눌러 크게 보기</span>
+        <span className="text-[14px] font-bold text-slate-500">이미지를 눌러 크게 보기</span>
       </div>
 
       <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4">
