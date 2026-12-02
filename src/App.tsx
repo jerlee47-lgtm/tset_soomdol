@@ -157,12 +157,12 @@ export default function App() {
               href={BOOKING_LINK_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="숨돌아트 홈페이지 열기"
-              title="숨돌아트 홈페이지"
+              aria-label="숨돌아트 갤러리 열기"
+              title="숨돌아트 갤러리"
               className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[#1E463A]/15 bg-[#F8FAFC] px-2.5 text-xs font-semibold text-[#ff0000] transition-colors hover:border-[#1E463A]/40 hover:bg-[#1E463A]/5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E463A]"
             >
               <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>홈페이지</span>
+              <span>갤러리</span>
             </a>
             <span className="rounded-md border border-[#1E463A]/15 bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#1E463A] whitespace-nowrap shrink-0">
               {STUDIO_INFO.category}
@@ -272,7 +272,7 @@ export default function App() {
           {/* 인원수별 예상 금액 계산 영역 */}
           <section
             aria-labelledby="calculator-heading"
-            className="mt-6 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5"
+            className="mt-6 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5 text-[#004515]"
           >
             <h2 id="calculator-heading" className="sr-only">
               인원수별 예상 체험비 계산기
@@ -377,7 +377,7 @@ export default function App() {
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#1E463A]/20 bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#ff0000] transition-colors hover:border-[#1E463A]/40 hover:bg-[#1E463A]/5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E463A]"
             >
               <Home className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>홈페이지 바로가기</span>
+              <span>갤러리 바로가기</span>
             </a>
           </div>
           <p className="mt-1.5">연락처: {STUDIO_INFO.contact}</p>
