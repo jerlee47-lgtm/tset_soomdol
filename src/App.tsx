@@ -194,7 +194,7 @@ export default function App() {
           <ImageGallery items={GALLERY_ITEMS} />
 
           {/* 숨돌 조명 디자인 · 실물 비교 */}
-          <LampComparisonSection bookingUrl={BOOKING_LINK_URL} />
+          <LampComparisonSection bookingUrl={FORM_LINK_URL} />
 
           {/* 체험 프로그램 3D 플립 메뉴 카드 목록 */}
           <FlipMenuCards
