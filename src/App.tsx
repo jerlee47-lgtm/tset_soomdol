@@ -4,8 +4,11 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Check, Clock, ExternalLink, Home, Minus, Plus, Sparkles, X } from 'lucide-react';
+import { ExternalLink, Home, Minus, Plus, X } from 'lucide-react';
 import { ImageGallery, type GalleryItem } from './components/ImageGallery';
+import { LampComparisonSection } from './components/LampComparisonSection';
+import { FlipMenuCards, type FlipMenuItem } from './components/FlipMenuCards';
+import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer';
 
 // ============================================================================
 // [입력 필요] 공방 기본 정보 및 체험 프로그램 설정
@@ -18,6 +21,7 @@ import { ImageGallery, type GalleryItem } from './components/ImageGallery';
  * 하단 버튼 클릭 시 해당 예약 페이지가 새 탭으로 바로 열립니다.
  */
 const BOOKING_LINK_URL = 'https://soomdol-art.linkstory.co.kr/';
+const FORM_LINK_URL = 'https://forms.gle/cM63XrsDywp7oYE68';
 
 const STUDIO_INFO = {
   name: '숨돌아트',
@@ -53,51 +57,36 @@ const GALLERY_ITEMS: GalleryItem[] = [
   },
 ];
 
-export interface ExperienceProgram {
-  id: string;
-  title: string;
-  duration: string;
-  price: number;
-  priceLabel: string;
-  included: string;
-  imageUrl: string;
-  imageAlt: string;
-  imageFit?: 'cover' | 'contain';
-}
-
-const EXPERIENCE_PROGRAMS: ExperienceProgram[] = [
+const EXPERIENCE_PROGRAMS: FlipMenuItem[] = [
   {
     id: 'mini-tray',
-    title: '숨돌 청사초롱 조명',
-    duration: '약180분',
+    title: '숨돌 청사초롱',
+    duration: '180분',
+    description: '소요시간 180분 · 신청인원 4인',
     price: 90000,
-    priceLabel: '90,000원',
-    included: '숨돌 반죽 재료, 트레이 몰드 사용, 기본 포장 (예시)',
+    priceLabel: '1인 90,000원',
     imageUrl: '/assets/aistudio/soomdol_image_1_6a6020f6.png',
-    imageAlt: '숨돌 청사초롱 조명 및 숨돌 공예 예시 이미지',
-    imageFit: 'contain',
+    iconType: 'lantern',
   },
   {
     id: 'aroma-object',
-    title: '숨돌 아라비카 커피빈',
-    duration: '약90분',
+    title: '숨돌 아바리카 커피빈',
+    duration: '90분',
+    description: '소요시간 90분 · 신청인원 4인',
     price: 35000,
-    priceLabel: '35,000원',
-    included: '숨돌 무기물 소재, 천연 에센셜 오일 조향, 전용 상자 포장 (예시)',
+    priceLabel: '1인 35,000원',
     imageUrl: '/assets/aistudio/soomdol_image_2_503437ac.png',
-    imageAlt: '숨돌 아라비카 커피빈 방향·인테리어 오브제 예시 이미지',
-    imageFit: 'contain',
+    iconType: 'coffee',
   },
   {
     id: 'incense-holder',
     title: '숨돌 전통갓 조명',
-    duration: '약240분',
+    duration: '240분',
+    description: '소요시간 240분 · 신청인원 4인',
     price: 200000,
-    priceLabel: '200,000원',
-    included: '숨돌 기본 키트, 마감 코팅제, 종이 쇼핑백 (예시)',
+    priceLabel: '1인 200,000원',
     imageUrl: '/assets/aistudio/soomdol_image_3_0b6b237e.png',
-    imageAlt: '전통갓 숨돌조명 공예 작품 예시 이미지',
-    imageFit: 'contain',
+    iconType: 'gat',
   },
 ];
 
@@ -113,13 +102,12 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string>(EXPERIENCE_PROGRAMS[0].id);
   const [guestCount, setGuestCount] = useState<number>(1);
   const [showLinkNotice, setShowLinkNotice] = useState<boolean>(false);
-  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   const selectedProgram =
     EXPERIENCE_PROGRAMS.find((program) => program.id === selectedId) ?? EXPERIENCE_PROGRAMS[0];
 
   const totalPrice = selectedProgram.price * guestCount;
-  const hasBookingUrl = isValidExternalUrl(BOOKING_LINK_URL);
+  const hasFormUrl = isValidExternalUrl(FORM_LINK_URL);
 
   const handleDecrease = () => {
     setGuestCount((prev) => Math.max(1, prev - 1));
@@ -127,10 +115,6 @@ export default function App() {
 
   const handleIncrease = () => {
     setGuestCount((prev) => prev + 1);
-  };
-
-  const handleImageError = (id: string) => {
-    setFailedImages((prev) => ({ ...prev, [id]: true }));
   };
 
   useEffect(() => {
@@ -146,7 +130,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-slate-900">
-      <div className="mx-auto flex min-h-screen w-full max-w-lg flex-col px-4 sm:px-6">
+      <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 sm:px-6">
         {/* 헤더 */}
         <header className="flex h-14 items-center justify-between border-b border-slate-100">
           <span className="text-[17px] font-bold tracking-tight text-[#1E463A] whitespace-nowrap shrink-0">
@@ -174,7 +158,9 @@ export default function App() {
           {/* 히어로 */}
           <section className="pt-7 pb-6">
             <h1 className="text-[1.55rem] sm:text-[1.75rem] font-bold leading-[1.35] tracking-tight text-slate-900 break-keep [text-wrap:balance]">
-              자연의 숨을 담은 무기물 공예, 숨돌아트
+              숨을 담은 &apos;숨돌&apos;
+              <br />
+              숨돌아트 : 한국의문화를 숨돌로 표현한 공예
             </h1>
             <p className="mt-3 text-[15px] leading-[1.68] text-slate-600 break-keep">
               제습과 탈취 효과가 뛰어난 무기물 조합 소재 &lsquo;숨돌&rsquo;로 일상에 쉼을 더하는 나만의
@@ -185,89 +171,15 @@ export default function App() {
           {/* 작품 이미지 갤러리 */}
           <ImageGallery items={GALLERY_ITEMS} />
 
-          {/* 체험 프로그램 카드 목록 */}
-          <section aria-labelledby="program-list-heading">
-            <div className="mb-3 flex items-baseline justify-between">
-              <h2 id="program-list-heading" className="text-sm font-semibold text-slate-800">
-                원데이 체험 프로그램
-              </h2>
-              <span className="text-xs text-slate-500">원하는 체험을 선택해 주세요</span>
-            </div>
+          {/* 숨돌 조명 디자인 · 실물 비교 */}
+          <LampComparisonSection bookingUrl={BOOKING_LINK_URL} />
 
-            <div className="space-y-4">
-              {EXPERIENCE_PROGRAMS.map((program) => {
-                const isSelected = program.id === selectedProgram.id;
-                const isImageFailed = Boolean(failedImages[program.id]);
-
-                return (
-                  <button
-                    key={program.id}
-                    type="button"
-                    onClick={() => setSelectedId(program.id)}
-                    aria-pressed={isSelected}
-                    className={`group block w-full overflow-hidden rounded-2xl border-2 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E463A] focus-visible:ring-offset-2 ${
-                      isSelected
-                        ? 'border-[#1E463A] bg-[#FFFFFF] shadow-sm'
-                        : 'border-slate-200 bg-[#FFFFFF] hover:border-slate-300'
-                    }`}
-                  >
-                    {/* 카드 상단 이미지 */}
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F8FAFC]">
-                      {!isImageFailed ? (
-                        <img
-                          src={program.imageUrl}
-                          alt={program.imageAlt}
-                          referrerPolicy="no-referrer"
-                          onError={() => handleImageError(program.id)}
-                          className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.015] ${
-                            program.imageFit === 'contain' ? 'object-contain p-2' : 'object-cover'
-                          }`}
-                        />
-                      ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#F8FAFC] px-4 text-center text-slate-500">
-                          <Sparkles className="h-6 w-6 text-[#1E463A]/60" aria-hidden="true" />
-                          <span className="text-xs font-medium">{program.title}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* 카드 정보 */}
-                    <div className="p-4 sm:p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-[16px] font-bold leading-snug text-slate-900 break-keep">
-                          {program.title}
-                        </h3>
-                        {isSelected && (
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#1E463A] px-2 py-0.5 text-xs font-semibold text-white whitespace-nowrap">
-                            <Check className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
-                            선택됨
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-500">
-                          <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                          <span>소요 시간: {program.duration}</span>
-                        </span>
-                        <span className="text-[17px] font-bold text-[#1E463A] tabular-nums">
-                          {program.priceLabel}
-                        </span>
-                      </div>
-
-                      <div className="mt-3 border-t border-slate-100 pt-3 text-[13.5px] leading-relaxed text-slate-600 break-keep">
-                        <span className="font-semibold text-slate-700">포함 내역</span>
-                        <span className="mx-1.5 text-slate-300" aria-hidden="true">
-                          ·
-                        </span>
-                        <span>{program.included}</span>
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+          {/* 체험 프로그램 3D 플립 메뉴 카드 목록 */}
+          <FlipMenuCards
+            items={EXPERIENCE_PROGRAMS}
+            selectedId={selectedProgram.id}
+            onSelect={setSelectedId}
+          />
 
           {/* 인원수별 예상 금액 계산 영역 */}
           <section
@@ -341,9 +253,9 @@ export default function App() {
 
           {/* CTA 버튼 */}
           <div className="mt-4">
-            {hasBookingUrl ? (
+            {hasFormUrl ? (
               <a
-                href={BOOKING_LINK_URL}
+                href={FORM_LINK_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#1E463A] px-5 py-3.5 text-[15px] font-semibold text-white shadow-sm transition-all duration-150 hover:bg-[#17372D] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E463A] focus-visible:ring-offset-2"
@@ -365,7 +277,7 @@ export default function App() {
         </main>
 
         {/* 푸터 */}
-        <footer className="mt-10 border-t border-slate-200 pt-6 pb-10 text-xs leading-relaxed text-slate-500">
+        <footer className="mt-10 border-t border-slate-200 pt-6 pb-24 text-xs leading-relaxed text-slate-500">
           <div className="flex items-center justify-between gap-3">
             <p className="font-semibold text-slate-700">
               {STUDIO_INFO.name} | {STUDIO_INFO.category}
@@ -438,6 +350,10 @@ export default function App() {
           </div>
         </div>
       )}
+      <BackgroundMusicPlayer
+        src="/assets/aistudio/__________Piano_Accompaniment__ec991d45.mp3"
+        trackLabel="숨돌테마BGM"
+      />
     </div>
   );
 }
