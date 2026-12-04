@@ -22,6 +22,7 @@ import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer';
  */
 const BOOKING_LINK_URL = 'https://soomdol-art.linkstory.co.kr/';
 const FORM_LINK_URL = 'https://forms.gle/cM63XrsDywp7oYE68';
+const YOUTUBE_LINK_URL = 'https://youtu.be/4_ifI1Q1U6c?si=CRmtrEWvJ84fQ933';
 
 const STUDIO_INFO = {
   name: '숨돌아트',
@@ -167,6 +168,26 @@ export default function App() {
               <br />
               &apos;숨돌&apos;로 일상에 쾌적함을 더하는 나만의 오브제를 직접 만들어 보세요.
             </p>
+            <div className="mt-4">
+              <a
+                href={YOUTUBE_LINK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="숨돌아트 유튜브 영상 보기"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-[#FF0000]/35 hover:bg-red-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E463A] focus-visible:ring-offset-2 whitespace-nowrap"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-5 w-5 shrink-0"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="5" width="20" height="14" rx="4" fill="#FF0000" />
+                  <polygon points="10,9 16,12 10,15" fill="#FFFFFF" />
+                </svg>
+                <span>숨돌아트 유튜브 보기</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+              </a>
+            </div>
           </section>
 
           {/* 작품 이미지 갤러리 */}

@@ -136,6 +136,13 @@ export function BackgroundMusicPlayer({
     };
 
     const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'hidden') {
+        if (!audio.paused && !userPausedRef.current) {
+          interruptedBySystemRef.current = true;
+          audio.pause();
+        }
+        return;
+      }
       if (document.visibilityState === 'visible') {
         resumeIfEligible();
       }
