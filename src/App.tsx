@@ -158,13 +158,14 @@ export default function App() {
           {/* 히어로 */}
           <section className="pt-7 pb-6">
             <h1 className="text-[1.55rem] sm:text-[1.75rem] font-bold leading-[1.35] tracking-tight text-slate-900 break-keep [text-wrap:balance]">
-              숨을 담은 &apos;숨돌&apos;
+              숨을 쉬는 돌 &apos;숨돌&apos;
               <br />
               숨돌아트 : 한국의문화를 숨돌로 표현한 공예
             </h1>
             <p className="mt-3 text-[15px] leading-[1.68] text-slate-600 break-keep">
-              제습과 탈취 효과가 뛰어난 무기물 조합 소재 &lsquo;숨돌&rsquo;로 일상에 쉼을 더하는 나만의
-              오브제를 직접 만들어 보세요.
+              제습과 탈취 효과가 뛰어난 무기물 조합 소재 &lsquo;숨돌&rsquo;
+              <br />
+              &apos;숨돌&apos;로 일상에 쾌적함을 더하는 나만의 오브제를 직접 만들어 보세요.
             </p>
           </section>
 

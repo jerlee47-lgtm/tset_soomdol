@@ -15,6 +15,9 @@ export function BackgroundMusicPlayer({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playerBarRef = useRef<HTMLDivElement | null>(null);
   const userPausedRef = useRef<boolean>(false);
+  const pausedByOtherMediaRef = useRef<boolean>(false);
+  const interruptedBySystemRef = useRef<boolean>(false);
+  const activeOtherMediaRef = useRef<Set<HTMLMediaElement>>(new Set());
   const lastNonZeroVolumeRef = useRef<number>(DEFAULT_VOLUME);
 
   const [volume, setVolume] = useState<number>(DEFAULT_VOLUME);
@@ -44,7 +47,14 @@ export function BackgroundMusicPlayer({
         return;
       }
       removeInteractionListeners();
-      if (userPausedRef.current || !audio.paused) return;
+      if (
+        userPausedRef.current ||
+        pausedByOtherMediaRef.current ||
+        activeOtherMediaRef.current.size > 0 ||
+        !audio.paused
+      ) {
+        return;
+      }
       audio
         .play()
         .then(() => {
@@ -62,21 +72,121 @@ export function BackgroundMusicPlayer({
       window.removeEventListener('keydown', handleFirstInteraction);
     };
 
-    audio
-      .play()
-      .then(() => {
-        setIsPlaying(true);
-      })
-      .catch(() => {
-        interactionListenerAttached = true;
-        window.addEventListener('pointerdown', handleFirstInteraction, { passive: true });
-        window.addEventListener('keydown', handleFirstInteraction);
-      });
+    if (!userPausedRef.current && activeOtherMediaRef.current.size === 0) {
+      audio
+        .play()
+        .then(() => {
+          setIsPlaying(true);
+        })
+        .catch(() => {
+          interactionListenerAttached = true;
+          window.addEventListener('pointerdown', handleFirstInteraction, { passive: true });
+          window.addEventListener('keydown', handleFirstInteraction);
+        });
+    }
 
     return () => {
       removeInteractionListeners();
     };
   }, [src]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const pruneInactiveMedia = () => {
+      activeOtherMediaRef.current.forEach((media) => {
+        if (!media.isConnected || media.paused || media.ended) {
+          activeOtherMediaRef.current.delete(media);
+        }
+      });
+    };
+
+    const resumeIfEligible = () => {
+      pruneInactiveMedia();
+      if (activeOtherMediaRef.current.size > 0) return;
+      if (userPausedRef.current || hasError) return;
+      if (!pausedByOtherMediaRef.current && !interruptedBySystemRef.current) return;
+
+      pausedByOtherMediaRef.current = false;
+      interruptedBySystemRef.current = false;
+      audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {});
+    };
+
+    const handleDocumentMediaPlay = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLMediaElement) || target === audio) return;
+
+      activeOtherMediaRef.current.add(target);
+      if (!audio.paused) {
+        pausedByOtherMediaRef.current = true;
+        audio.pause();
+      }
+    };
+
+    const handleDocumentMediaStop = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLMediaElement) || target === audio) return;
+
+      activeOtherMediaRef.current.delete(target);
+      resumeIfEligible();
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        resumeIfEligible();
+      }
+    };
+
+    document.addEventListener('play', handleDocumentMediaPlay, true);
+    document.addEventListener('pause', handleDocumentMediaStop, true);
+    document.addEventListener('ended', handleDocumentMediaStop, true);
+    document.addEventListener('emptied', handleDocumentMediaStop, true);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    window.addEventListener('focus', handleVisibilityOrFocus);
+
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.setActionHandler('play', () => {
+          userPausedRef.current = false;
+          pausedByOtherMediaRef.current = false;
+          interruptedBySystemRef.current = false;
+          audio
+            .play()
+            .then(() => setIsPlaying(true))
+            .catch(() => {});
+        });
+        navigator.mediaSession.setActionHandler('pause', () => {
+          userPausedRef.current = true;
+          pausedByOtherMediaRef.current = false;
+          interruptedBySystemRef.current = false;
+          audio.pause();
+        });
+      } catch {
+        // Ignore unsupported MediaSession action handlers
+      }
+    }
+
+    return () => {
+      document.removeEventListener('play', handleDocumentMediaPlay, true);
+      document.removeEventListener('pause', handleDocumentMediaStop, true);
+      document.removeEventListener('ended', handleDocumentMediaStop, true);
+      document.removeEventListener('emptied', handleDocumentMediaStop, true);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      if ('mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.setActionHandler('play', null);
+          navigator.mediaSession.setActionHandler('pause', null);
+        } catch {
+          // Ignore unsupported MediaSession cleanup
+        }
+      }
+    };
+  }, [hasError]);
 
   const handleTogglePlay = () => {
     const audio = audioRef.current;
@@ -84,12 +194,16 @@ export function BackgroundMusicPlayer({
 
     if (!audio.paused) {
       userPausedRef.current = true;
+      pausedByOtherMediaRef.current = false;
+      interruptedBySystemRef.current = false;
       audio.pause();
       setIsPlaying(false);
       return;
     }
 
     userPausedRef.current = false;
+    pausedByOtherMediaRef.current = false;
+    interruptedBySystemRef.current = false;
     if (isMuted || volume === 0) {
       const restored = lastNonZeroVolumeRef.current > 0 ? lastNonZeroVolumeRef.current : DEFAULT_VOLUME;
       setIsMuted(false);
@@ -119,7 +233,12 @@ export function BackgroundMusicPlayer({
       if (audio) {
         audio.muted = false;
         audio.volume = restored / 100;
-        if (audio.paused && !userPausedRef.current) {
+        if (
+          audio.paused &&
+          !userPausedRef.current &&
+          !pausedByOtherMediaRef.current &&
+          activeOtherMediaRef.current.size === 0
+        ) {
           audio
             .play()
             .then(() => setIsPlaying(true))
@@ -152,7 +271,13 @@ export function BackgroundMusicPlayer({
     if (audio && !hasError) {
       audio.volume = nextVolume / 100;
       audio.muted = nextVolume === 0;
-      if (nextVolume > 0 && audio.paused && !userPausedRef.current) {
+      if (
+        nextVolume > 0 &&
+        audio.paused &&
+        !userPausedRef.current &&
+        !pausedByOtherMediaRef.current &&
+        activeOtherMediaRef.current.size === 0
+      ) {
         audio
           .play()
           .then(() => setIsPlaying(true))
@@ -182,8 +307,22 @@ export function BackgroundMusicPlayer({
         src={src}
         loop
         preload="metadata"
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
+        onPlay={() => {
+          interruptedBySystemRef.current = false;
+          setIsPlaying(true);
+        }}
+        onPause={() => {
+          setIsPlaying(false);
+          const audio = audioRef.current;
+          if (
+            audio &&
+            !audio.ended &&
+            !userPausedRef.current &&
+            !pausedByOtherMediaRef.current
+          ) {
+            interruptedBySystemRef.current = true;
+          }
+        }}
         onError={() => {
           setHasError(true);
           setIsPlaying(false);
